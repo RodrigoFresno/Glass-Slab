@@ -7,6 +7,7 @@ on:
     branches:
       - preview/macos-mobile-test
       - preview/macos-sticky-preview
+      - preview/macos-visual-polish
     paths-ignore:
       - '**/*.md'
   workflow_dispatch:
@@ -19,7 +20,6 @@ jobs:
       - name: Checkout preview branch
         uses: actions/checkout@v4
         with:
-          ref: preview/macos-sticky-preview
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
