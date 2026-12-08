@@ -8,7 +8,7 @@ button,input,select{font:inherit}
 button{-webkit-tap-highlight-color:transparent}
 .app-shell{height:100dvh;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 36% 0%,#2a2027 0%,#141117 38%,#0a090d 100%);color:#f5f1f5}
 .topbar{height:46px;flex:0 0 46px;margin:8px 14px 0;padding:0 14px;display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #ffffff18;border-bottom-color:#ffffff0b;border-radius:17px 17px 0 0;background:linear-gradient(110deg,#28232beF,#17151bf5 55%,#211a22ef);backdrop-filter:blur(28px);box-shadow:0 14px 38px #0007;z-index:5}
-.titlebar-left{display:none}
+.titlebar-left{display:flex;align-items:center;gap:13px;min-width:0;flex:0 1 auto}.titlebar-left .brand-copy{display:flex;align-items:center}.titlebar-left .brand-copy strong{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','Helvetica Neue',sans-serif;font-size:14px;font-weight:600;letter-spacing:-.35px;color:#f5f1f6;white-space:nowrap}
 .window-dots{display:flex;align-items:center;gap:8px;flex:0 0 auto}
 .window-dots i{display:block;width:12px;height:12px;border-radius:50%;box-shadow:inset 0 1px 1px #ffffff88,0 1px 3px #0009}
 .dot-red{background:#ff6058}.dot-yellow{background:#ffbd2e}.dot-green{background:#28c840}
@@ -108,7 +108,7 @@ button{-webkit-tap-highlight-color:transparent}
 @media(max-width:1150px) and (min-width:701px){.workspace{grid-template-columns:minmax(0,1fr) 340px}.editor{padding:19px}.preset-dock-list{grid-template-columns:repeat(4,minmax(0,1fr))}.preset-card:nth-child(n+5){display:none}.toolbar button{padding:7px 8px;font-size:9px}}
 @media(max-width:700px){
   .topbar{height:42px;min-height:42px;flex:0 0 42px;margin:0;padding:0 12px;border:0;border-bottom:1px solid #ffffff16;border-radius:0;background:#17141cf7;align-items:center;flex-direction:row;gap:8px}
-  .titlebar-left{display:none}
+  .titlebar-left{display:flex;gap:9px;min-width:0}.titlebar-left .window-dots{gap:5px}.titlebar-left .window-dots i{width:10px;height:10px}.titlebar-left .brand-copy strong{font-size:12px;letter-spacing:-.25px}
   .toolbar{width:auto;margin-left:auto;justify-content:flex-end;flex-wrap:nowrap;overflow:visible;padding:0}.toolbar button{min-height:32px;flex:0 0 auto;padding:7px 9px;font-size:0}.toolbar .add-logo-button span{display:none}.toolbar .add-logo-button svg{width:16px;height:16px}
   .workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(360px,59svh) minmax(0,1fr);margin:0;border:0;border-radius:0;box-shadow:none}
   .editor{grid-row:1;padding:7px 11px 6px;gap:0}
