@@ -1,5 +1,8 @@
 name: Preview branch build
 on:
+  pull_request:
+    branches:
+      - main
   push:
     branches:
       - preview/macos-mobile-test
