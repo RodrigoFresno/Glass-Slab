@@ -66,10 +66,6 @@ export default function App() {
           <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={180} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"100%", width:"100%", maxWidth:"100%", maxHeight:"100%", objectFit:"contain"}}/>
         </div></div>
         <div className="render-caption"><span className="render-live-dot"/> MOTOR ÓPTICO <i/> Refração <i/> Fresnel <i/> Reflexão interna total <i/> Absorção</div>
-        <div className="preset-dock">
-          <div className="preset-dock-heading"><strong>Coleções</strong><span>11 opções</span></div>
-          <div className="preset-dock-list">{palettes.slice(0,7).map(p=><button key={p.name} className={`preset-card ${paletteName===p.name?'active':''}`} onClick={()=>applyPalette(p.name)} title={p.name}><span className="preset-swatch">{p.colors.map((c,i)=><i key={i} style={{background:c}}/>)}</span><b>{p.name}</b><small>{p.group}</small></button>)}</div>
-        </div>
       </section>
       <aside className="controls-panel">
         <div className="controls-heading"><div><span className="eyebrow">PAINEL DE CONTROLE</span><h2>Ajustes do projeto</h2></div><span className="live-indicator">AO VIVO</span></div>
