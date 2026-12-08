@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Upload, Plus, RotateCcw, Layers3, Download, Video, Trash2, ArrowDownUp, Palette, Compass } from 'lucide-react';
 import { GlassSlabLogo } from './components/glass-slab-logo/glass-slab-logo';
 
@@ -30,33 +30,36 @@ export default function App() {
   const [recording,setRecording] = useState(false);
   const [videoFormat,setVideoFormat] = useState<'auto'|'mp4'|'webm'>('auto');
   const [pngSize,setPngSize] = useState(1024);
-  const [transparentPng,setTransparentPng] = useState(true);\n  const [gyroEnabled,setGyroEnabled] = useState(false);
+  const [transparentPng,setTransparentPng] = useState(true);\n  const [gyroEnabled,setGyroEnabled] = useState(true);\n  const [gyroPermissionGranted,setGyroPermissionGranted] = useState(false);
   const [pngBackground,setPngBackground] = useState('#09090D');
   const fileRef = useRef<HTMLInputElement>(null);
   const slabRef = useRef<any>(null);
   const frameRef = useRef<HTMLDivElement>(null);
 
-  function importLogo(file?:File) { if (!file) return; const reader=new FileReader(); reader.onload=()=>setLogo(String(reader.result)); reader.readAsDataURL(file); }\n  async function toggleGyroscope() {
-    if (gyroEnabled) {
-      setGyroEnabled(false);
-      window.dispatchEvent(new CustomEvent('glass-slab-gyro-toggle',{detail:{enabled:false}}));
-      return;
-    }
+  function importLogo(file?:File) { if (!file) return; const reader=new FileReader(); reader.onload=()=>setLogo(String(reader.result)); reader.readAsDataURL(file); }  useEffect(() => {
+    window.dispatchEvent(new CustomEvent('glass-slab-gyro-toggle',{detail:{enabled:true}}));
+  }, []);
+
+  async function toggleGyroscope() {
     const orientation = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<'granted'|'denied'> };
-    if (typeof orientation.requestPermission === 'function') {
+    // iOS requires a direct user gesture before it will grant motion access.
+    if (gyroEnabled && typeof orientation.requestPermission === 'function' && !gyroPermissionGranted) {
       try {
         const permission = await orientation.requestPermission();
         if (permission !== 'granted') {
           window.alert('Permita o acesso ao movimento para usar o giroscópio.');
           return;
         }
+        setGyroPermissionGranted(true);
+        window.dispatchEvent(new CustomEvent('glass-slab-gyro-toggle',{detail:{enabled:true}}));
       } catch {
         window.alert('Não foi possível acessar o giroscópio neste navegador.');
-        return;
       }
+      return;
     }
-    setGyroEnabled(true);
-    window.dispatchEvent(new CustomEvent('glass-slab-gyro-toggle',{detail:{enabled:true}}));
+    const next = !gyroEnabled;
+    setGyroEnabled(next);
+    window.dispatchEvent(new CustomEvent('glass-slab-gyro-toggle',{detail:{enabled:next}}));
   }
 
   function changeColor(i:number,value:string) { setColors(old=>old.map((c,index)=>index===i?value.toUpperCase():c)); }
@@ -101,11 +104,14 @@ export default function App() {
   const visiblePalettes=palettes.filter(p=>paletteGroup==='Todas'||p.group===paletteGroup);
   return <main className="app-shell" aria-label="Glass Slab Studio">
     <header className="topbar">
-      
+      <div className="titlebar-left">
+        <div className="window-dots" aria-label="Controles da janela macOS"><i className="dot-red"/><i className="dot-yellow"/><i className="dot-green"/></div>
+        <div className="brand-copy"><strong>Glass Slab Studio</strong></div>
+      </div>
       <div className="toolbar">
         <button className="add-logo-button" title="Importar foto" aria-label="Importar foto" onClick={()=>fileRef.current?.click()}><Upload size={16}/><span>Importar foto</span></button>
         <button className={`gyro-button ${gyroEnabled?'active':''}`} title={gyroEnabled?'Desativar giroscópio':'Ativar giroscópio'} aria-label={gyroEnabled?'Desativar giroscópio':'Ativar giroscópio'} aria-pressed={gyroEnabled} onClick={toggleGyroscope}><Compass size={16}/><span>{gyroEnabled?'Giroscópio ativo':'Giroscópio'}</span></button>
-        <button className="reset-button toolbar-reset" title="Restaurar" aria-label="Restaurar" onClick={()=>{setGyroEnabled(false);window.dispatchEvent(new CustomEvent('glass-slab-gyro-toggle',{detail:{enabled:false}}));setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={14}/></button>
+        <button className="reset-button toolbar-reset" title="Restaurar" aria-label="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={14}/></button>
         <input ref={fileRef} type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" hidden onChange={e=>importLogo(e.target.files?.[0])}/>
       </div>
     </header>
