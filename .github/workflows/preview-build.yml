@@ -8,6 +8,7 @@ on:
       - preview/macos-mobile-test
       - preview/macos-sticky-preview
       - preview/macos-visual-polish
+      - preview/macos-visual-redo-2026-12-08
     paths-ignore:
       - '**/*.md'
   workflow_dispatch:
@@ -17,14 +18,13 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout preview branch
+      - name: Checkout source
         uses: actions/checkout@v4
-        with:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: Install dependencies
         run: npm install
-      - name: Build application with official ReactDrops component
+      - name: Build application
         run: npm run build
