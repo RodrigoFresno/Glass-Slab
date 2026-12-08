@@ -48,7 +48,7 @@ export default function App() {
 
 
   const visiblePalettes=palettes.filter(p=>paletteGroup==='Todas'||p.group===paletteGroup);
-  return <main className="app-shell">
+  return <main className="app-shell" aria-label="Glass Slab Studio">
     <header className="topbar">
       <div className="titlebar-left"><div className="window-dots" aria-hidden="true"><i className="dot-red"/><i className="dot-yellow"/><i className="dot-green"/></div><div className="brand"><div className="brand-mark">G</div><div className="brand-copy"><strong>Glass Slab Studio</strong><span>EDITOR DE VIDRO RAY-TRACED</span></div></div></div>
       <div className="toolbar">
