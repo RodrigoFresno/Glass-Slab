@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Upload, Save, FolderOpen, Plus, RotateCcw, Layers3, Download, Video, Trash2, ArrowDownUp, Palette, ChevronDown } from 'lucide-react';
+import { Upload, Plus, RotateCcw, Layers3, Download, Video, Trash2, ArrowDownUp, Palette } from 'lucide-react';
 import { GlassSlabLogo } from './components/glass-slab-logo/glass-slab-logo';
 
 const initialColors = ['#ffe45c','#ffc23c','#ff8a3d','#ff5a5a','#ff4fa3'];
@@ -16,7 +16,6 @@ const palettes: {name:string; group:string; colors:string[]}[] = [
   {name:'Terra',group:'Quentes',colors:['#F5E6C8','#D8B887','#B77B52','#854B38','#422A2A']},
   {name:'Monocromático',group:'Neutras',colors:['#FFFFFF','#C9CDD5','#9299A5','#555D6B','#171B24']},
 ];
-type SavedPiece = { logo:string; colors:string[]; slabs:number; savedAt:string };
 const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
 function hexToRgb(hex:string) { const v=hex.replace('#',''); const full=v.length===3?v.split('').map(x=>x+x).join(''):v; const n=parseInt(full,16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
 function rgbToHex(r:number,g:number,b:number) { return '#'+[r,g,b].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('').toUpperCase(); }
@@ -38,8 +37,6 @@ export default function App() {
   const frameRef = useRef<HTMLDivElement>(null);
 
   function importLogo(file?:File) { if (!file) return; const reader=new FileReader(); reader.onload=()=>setLogo(String(reader.result)); reader.readAsDataURL(file); }
-  function savePiece() { const piece:SavedPiece={logo,colors:[...colors],slabs,savedAt:new Date().toISOString()}; const saved:SavedPiece[]=JSON.parse(localStorage.getItem('glass-slab-pieces')||'[]'); saved.push(piece); localStorage.setItem('glass-slab-pieces',JSON.stringify(saved)); window.alert('Peça salva neste computador.'); }
-  function loadPiece() { const saved:SavedPiece[]=JSON.parse(localStorage.getItem('glass-slab-pieces')||'[]'); if(!saved.length)return window.alert('Ainda não há peças salvas.'); const p=saved[saved.length-1]; setLogo(p.logo);setColors(p.colors||initialColors);setSlabs(p.slabs||22); }
   function changeColor(i:number,value:string) { setColors(old=>old.map((c,index)=>index===i?value.toUpperCase():c)); }
   function addColor() { if(colors.length<6)setColors(old=>[...old,'#FFFFFF']); }
   function removeColor(i:number) { if(colors.length>2)setColors(old=>old.filter((_,index)=>index!==i)); }
@@ -84,7 +81,7 @@ export default function App() {
     <header className="topbar">
       <div className="titlebar-left"><div className="window-dots" aria-hidden="true"><i className="dot-red"/><i className="dot-yellow"/><i className="dot-green"/></div><div className="brand"><div className="brand-mark">G</div><div className="brand-copy"><strong>Glass Slab Studio</strong><span>EDITOR DE VIDRO RAY-TRACED</span></div></div></div>
       <div className="toolbar">
-        <button onClick={()=>fileRef.current?.click()}><Upload size={16}/> Adicionar logotipo</button><button onClick={savePiece}><Save size={16}/> Salvar peça</button><button onClick={loadPiece}><FolderOpen size={16}/> Abrir peça</button><button onClick={exportPng}><Download size={16}/> PNG transparente</button><button onClick={exportAnimation} disabled={recording}><Video size={16}/> {recording?'Gravando…':'Exportar animação'}</button>
+        <button className="add-logo-button" title="Adicionar logotipo" aria-label="Adicionar logotipo" onClick={()=>fileRef.current?.click()}><Upload size={16}/><span>Adicionar logotipo</span></button>
         <input ref={fileRef} type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" hidden onChange={e=>importLogo(e.target.files?.[0])}/>
       </div>
     </header>
