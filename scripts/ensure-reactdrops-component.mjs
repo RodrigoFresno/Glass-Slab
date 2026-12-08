@@ -65,9 +65,9 @@ const newHandlers = `  const onPointerDown = (event: PointerEvent) => {
     const rect = host.getBoundingClientRect();
     if (pointer.dragging) {
       // Dragging across one preview-width makes a complete 360-degree orbit.
-      pointer.tx += ((event.clientX - pointer.lastX) / Math.max(rect.width, 1)) * 2;
+      pointer.tx += ((event.clientX - pointer.lastX) / Math.max(rect.width, 1)) * 1.4;
       pointer.ty = Math.max(-1, Math.min(1,
-        pointer.ty - ((event.clientY - pointer.lastY) / Math.max(rect.height, 1)) * 2
+        pointer.ty - ((event.clientY - pointer.lastY) / Math.max(rect.height, 1)) * 1.4
       ));
     } else {
       pointer.tx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1));
