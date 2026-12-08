@@ -107,9 +107,14 @@ const gyroHandlers = `
     let yaw = event.alpha - gyroBaseAlpha;
     if (yaw > 180) yaw -= 360;
     if (yaw < -180) yaw += 360;
-    // A full turn of the phone maps to a full 360-degree horizontal orbit.
-    pointer.tx = yaw / 180;
-    pointer.ty = Math.max(-1, Math.min(1, (event.beta - gyroBaseBeta) / 75));
+    // Reduced gain: small phone movements produce small camera movements.
+    // The renderer eases pointer.x/y toward these targets for a smooth response.
+    const gyroHorizontalGain = 0.35;
+    const gyroVerticalGain = 0.40;
+    pointer.tx = (yaw / 180) * gyroHorizontalGain;
+    pointer.ty = Math.max(-1, Math.min(1,
+      ((event.beta - gyroBaseBeta) / 75) * gyroVerticalGain
+    ));
     invalidate(false);
   };
   window.addEventListener('glass-slab-gyro-toggle', onGyroToggle);
