@@ -50,9 +50,11 @@ export default function App() {
     const source=getCanvas();
     if(!source)return window.alert('O canvas do componente ainda não está pronto.');
     try {
-      const pixels=source.getContext('2d',{willReadFrequently:true});
-      if(!pixels)return window.alert('Não foi possível ler a imagem para exportação.');
-      const image=pixels.getImageData(0,0,source.width,source.height);
+      const scan=document.createElement('canvas');scan.width=source.width;scan.height=source.height;
+      const scanContext=scan.getContext('2d',{willReadFrequently:true});
+      if(!scanContext)return window.alert('Não foi possível ler a imagem para exportação.');
+      scanContext.drawImage(source,0,0);
+      const image=scanContext.getImageData(0,0,source.width,source.height);
       const data=image.data; let minX=source.width,minY=source.height,maxX=-1,maxY=-1;
       for(let y=0;y<source.height;y++) for(let x=0;x<source.width;x++) {
         if(data[(y*source.width+x)*4+3]>8){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
