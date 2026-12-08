@@ -30,6 +30,9 @@ export default function App() {
   const [paletteName,setPaletteName] = useState('Pôr do sol');
   const [recording,setRecording] = useState(false);
   const [videoFormat,setVideoFormat] = useState<'auto'|'mp4'|'webm'>('auto');
+  const [pngSize,setPngSize] = useState(1024);
+  const [transparentPng,setTransparentPng] = useState(true);
+  const [pngBackground,setPngBackground] = useState('#09090D');
   const fileRef = useRef<HTMLInputElement>(null);
   const slabRef = useRef<any>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -43,7 +46,34 @@ export default function App() {
   function invertColors() { setColors(old=>[...old].reverse()); }
   function applyPalette(name:string) { const p=palettes.find(x=>x.name===name); if(p){setColors([...p.colors]);setPaletteName(p.name);} }
   function getCanvas() { return frameRef.current?.querySelector('canvas') as HTMLCanvasElement|null; }
-  function exportPng() { const canvas=getCanvas();if(!canvas)return window.alert('O canvas do componente ainda não está pronto.');const a=document.createElement('a');a.download='glass-slab-studio.png';canvas.toBlob(blob=>{if(!blob)return window.alert('Não foi possível exportar o PNG.');const url=URL.createObjectURL(blob);a.href=url;a.click();URL.revokeObjectURL(url);},'image/png'); }
+  function exportPng() {
+    const source=getCanvas();
+    if(!source)return window.alert('O canvas do componente ainda não está pronto.');
+    try {
+      const pixels=source.getContext('2d',{willReadFrequently:true});
+      if(!pixels)return window.alert('Não foi possível ler a imagem para exportação.');
+      const image=pixels.getImageData(0,0,source.width,source.height);
+      const data=image.data; let minX=source.width,minY=source.height,maxX=-1,maxY=-1;
+      for(let y=0;y<source.height;y++) for(let x=0;x<source.width;x++) {
+        if(data[(y*source.width+x)*4+3]>8){if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+      }
+      if(maxX<minX||maxY<minY)return window.alert('Não há conteúdo visível para exportar.');
+      const pad=Math.round(Math.max(maxX-minX+1,maxY-minY+1)*0.10);
+      minX=Math.max(0,minX-pad);minY=Math.max(0,minY-pad);
+      maxX=Math.min(source.width-1,maxX+pad);maxY=Math.min(source.height-1,maxY+pad);
+      const cropW=maxX-minX+1,cropH=maxY-minY+1,size=pngSize;
+      const output=document.createElement('canvas');output.width=size;output.height=size;
+      const ctx=output.getContext('2d');
+      if(!ctx)return window.alert('Não foi possível preparar o PNG.');
+      if(!transparentPng){ctx.fillStyle=pngBackground;ctx.fillRect(0,0,size,size);}
+      const scale=Math.min(size/cropW,size/cropH);
+      const w=cropW*scale,h=cropH*scale;
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.drawImage(source,minX,minY,cropW,cropH,(size-w)/2,(size-h)/2,w,h);
+      const a=document.createElement('a');a.download=`glass-slab-studio-${size}.png`;
+      output.toBlob(blob=>{if(!blob)return window.alert('Não foi possível exportar o PNG.');const url=URL.createObjectURL(blob);a.href=url;a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1500);},'image/png');
+    } catch { window.alert('Não foi possível preparar a imagem. Verifique se o canvas permite exportação.'); }
+  }
   function exportAnimation() { const canvas=getCanvas();if(!canvas)return window.alert('O canvas ainda não está pronto.');const stream=canvas.captureStream(60);const candidates=videoFormat==='mp4'?['video/mp4;codecs="avc1.42E01E"','video/mp4']:videoFormat==='webm'?['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']:['video/mp4;codecs="avc1.42E01E"','video/mp4','video/webm;codecs=vp9','video/webm'];const mime=candidates.find(t=>MediaRecorder.isTypeSupported(t));if(!mime){stream.getTracks().forEach(t=>t.stop());return window.alert('MP4/WebM não disponível neste ambiente.');}const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});const chunks:BlobPart[]=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>{const ext=mime.includes('mp4')?'mp4':'webm';const url=URL.createObjectURL(new Blob(chunks,{type:mime}));const a=document.createElement('a');a.href=url;a.download=`glass-slab.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);stream.getTracks().forEach(t=>t.stop());setRecording(false);};setRecording(true);rec.start();slabRef.current?.replay?.();window.setTimeout(()=>{if(rec.state==='recording')rec.stop();},4200); }
 
 
@@ -89,7 +119,7 @@ export default function App() {
           <details className="control-section" open><summary>ÂNGULO DA CÂMERA</summary><div className="section-content">
             <div className="layer-panel"><div className="layer-label"><b>Elevação</b><strong>{Math.round(elevation)}°</strong></div><input type="range" min="0" max="100" value={elevation} onChange={e=>setElevation(Number(e.target.value))}/><div className="range-ends"><span>Superior</span><span>Inferior</span></div></div>
           </div></details>
-          <details className="control-section"><summary>EXPORTAÇÃO</summary><div className="section-content"><div className="export-panel"><label>Formato da animação</label><select value={videoFormat} onChange={e=>setVideoFormat(e.target.value as any)}><option value="auto">Automático</option><option value="mp4">MP4</option><option value="webm">WebM</option></select><small>Captura da animação original a 60 FPS. Formatos disponíveis dependem do Electron.</small><div className="export-actions"><button onClick={exportPng}><Download size={15}/> PNG transparente</button><button onClick={exportAnimation} disabled={recording}><Video size={15}/>{recording?'Gravando…':'Exportar animação'}</button></div></div></div></details>
+          <details className="control-section"><summary>EXPORTAÇÃO</summary><div className="section-content"><div className="export-panel"><label>Tamanho do ícone PNG</label><select value={pngSize} onChange={e=>setPngSize(Number(e.target.value))}><option value={512}>512 × 512</option><option value={1024}>1024 × 1024 (recomendado)</option><option value={2048}>2048 × 2048</option></select><label className="export-transparent"><input type="checkbox" checked={transparentPng} onChange={e=>setTransparentPng(e.target.checked)}/> Fundo realmente transparente</label>{!transparentPng&&<label>Cor do fundo <input type="color" value={pngBackground} onChange={e=>setPngBackground(e.target.value)}/></label>}<small>O desenho é recortado automaticamente, centralizado e ajustado em um arquivo quadrado sem deformar. A transparência original é preservada.</small><label>Formato da animação</label><select value={videoFormat} onChange={e=>setVideoFormat(e.target.value as any)}><option value="auto">Automático</option><option value="mp4">MP4</option><option value="webm">WebM</option></select><small>Captura da animação original a 60 FPS. Formatos disponíveis dependem do Electron.</small><div className="export-actions"><button onClick={exportPng}><Download size={15}/> Exportar ícone PNG</button><button onClick={exportAnimation} disabled={recording}><Video size={15}/>{recording?'Gravando…':'Exportar animação'}</button></div></div></div></details>
           <div className="sidebar-foot"><span>COMPONENTE ORIGINAL</span><strong>ReactDrops · Glass Slab Logo</strong><span>Aplicativo local</span></div>
         </div>
       </aside>
