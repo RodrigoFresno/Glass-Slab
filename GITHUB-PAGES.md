@@ -1,11 +1,14 @@
-# Publicação no GitHub Pages
+# GitHub Pages
 
-1. Primeiro restaure o componente ausente em `src/components/glass-slab-logo/`.
-2. Rode `npm install` e `npm run build` localmente.
-3. Confirme que a pasta `dist/` foi gerada sem erros.
-4. No GitHub, abra **Settings → Pages** e selecione a fonte de publicação adequada ao seu fluxo de deploy.
-5. Publique o conteúdo de `dist/`.
+A publicação é automática pelo workflow `.github/workflows/deploy.yml`.
 
-O projeto usa `base: './'` no Vite para que os arquivos compilados usem caminhos relativos e funcionem quando o site estiver em `https://<usuario>.github.io/<repositorio>/`.
+1. Abra **Settings → Pages** no repositório.
+2. Em **Build and deployment → Source**, selecione **GitHub Actions**.
+3. Aguarde o workflow **Build and deploy Glass Slab Studio** terminar.
+4. O site será publicado no endereço do GitHub Pages do repositório.
 
-Não foi incluído um workflow automático nesta entrega porque o arquivo do componente principal não veio no ZIP; criar um deploy agora produziria uma publicação quebrada.
+O workflow instala as dependências, busca o componente Glass Slab Logo no registro oficial ReactDrops por meio do script `scripts/ensure-reactdrops-component.mjs`, executa `npm run build` e publica a pasta `dist/`.
+
+Para desenvolvimento local, execute `npm install` e `npm run dev`. O componente oficial é preparado automaticamente antes de iniciar o Vite.
+
+O projeto usa `base: './'` no Vite para funcionar sob o caminho de subpasta do GitHub Pages.
