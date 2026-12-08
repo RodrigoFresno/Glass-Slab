@@ -50,7 +50,7 @@ export default function App() {
   const visiblePalettes=palettes.filter(p=>paletteGroup==='Todas'||p.group===paletteGroup);
   return <main className="app-shell">
     <header className="topbar">
-      <div className="brand"><div className="brand-mark">G</div><div className="brand-copy"><strong>Glass Slab Studio</strong><span>EDITOR DE VIDRO RAY-TRACED</span></div></div>
+      <div className="titlebar-left"><div className="window-dots" aria-hidden="true"><i className="dot-red"/><i className="dot-yellow"/><i className="dot-green"/></div><div className="brand"><div className="brand-mark">G</div><div className="brand-copy"><strong>Glass Slab Studio</strong><span>EDITOR DE VIDRO RAY-TRACED</span></div></div></div>
       <div className="toolbar">
         <button onClick={()=>fileRef.current?.click()}><Upload size={16}/> Adicionar logotipo</button><button onClick={savePiece}><Save size={16}/> Salvar peça</button><button onClick={loadPiece}><FolderOpen size={16}/> Abrir peça</button><button onClick={exportPng}><Download size={16}/> PNG transparente</button><button onClick={exportAnimation} disabled={recording}><Video size={16}/> {recording?'Gravando…':'Exportar animação'}</button>
         <input ref={fileRef} type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" hidden onChange={e=>importLogo(e.target.files?.[0])}/>
@@ -77,7 +77,7 @@ export default function App() {
       <section className="editor">
         <div className="editor-heading"><div><div className="eyebrow">PRÉ-VISUALIZAÇÃO</div><h1>Glass Slab Logo</h1><p className="drag-help">Arraste a peça com o dedo ou mouse: horizontal para orbitar 360° e vertical para mudar o ângulo da câmera. A posição fica onde você soltar.</p></div><button className="reset-button" title="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={16}/></button></div>
         <div className="preview-stage"><div className="component-frame" ref={frameRef}>
-          <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={180} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"min(48svh, 520px)", width:"100%"}}/>
+          <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={180} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"100%", width:"100%", maxWidth:"100%"}}/>
         </div></div>
         <div className="elevation-control"><label>Elevação da câmera <b>{Math.round(elevation)}</b></label><input type="range" min="0" max="100" value={elevation} onChange={e=>setElevation(Number(e.target.value))}/></div>
         <div className="render-caption">Refração · Fresnel · Reflexão interna total · Absorção · Amostragem progressiva</div>
