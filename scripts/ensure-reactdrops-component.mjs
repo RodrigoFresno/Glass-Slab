@@ -63,16 +63,13 @@ const newHandlers = `  const onPointerDown = (event: PointerEvent) => {
   const onPointerMove = (event: PointerEvent) => {
     if (!tuning.tilt || motion.matches) return;
     const rect = host.getBoundingClientRect();
-    if (pointer.dragging) {
-      // Dragging across one preview-width makes a complete 360-degree orbit.
-      pointer.tx += ((event.clientX - pointer.lastX) / Math.max(rect.width, 1)) * 1.4;
-      pointer.ty = Math.max(-1, Math.min(1,
-        pointer.ty - ((event.clientY - pointer.lastY) / Math.max(rect.height, 1)) * 1.4
-      ));
-    } else {
-      pointer.tx = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1));
-      pointer.ty = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / Math.max(rect.height, 1)) * 2 - 1));
-    }
+    if (!pointer.dragging) return;
+    const dragSensitivity = 0.35;
+    // Much longer deliberate drags are required; a tap or hover does not rotate.
+    pointer.tx += ((event.clientX - pointer.lastX) / Math.max(rect.width, 1)) * dragSensitivity;
+    pointer.ty = Math.max(-1, Math.min(1,
+      pointer.ty - ((event.clientY - pointer.lastY) / Math.max(rect.height, 1)) * dragSensitivity
+    ));
     pointer.lastX = event.clientX;
     pointer.lastY = event.clientY;
     invalidate(false);
