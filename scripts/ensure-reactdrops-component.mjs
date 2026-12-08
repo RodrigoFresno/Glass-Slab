@@ -92,7 +92,7 @@ source = source.replace(
 );
 
 const gyroHandlers = `
-  let gyroEnabled = false;
+  let gyroEnabled = true;
   let gyroBaseAlpha: number | null = null;
   let gyroBaseBeta: number | null = null;
   const onGyroToggle = (event: Event) => {
