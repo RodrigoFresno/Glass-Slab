@@ -65,11 +65,7 @@ export default function App() {
         <div className="preview-stage"><div className="component-frame" ref={frameRef}>
           <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={180} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"100%", width:"100%", maxWidth:"100%", maxHeight:"100%", objectFit:"contain"}}/>
         </div><span className="preview-hint">↔ Arraste para girar · 360°</span></div>
-        <div className="render-caption"><span className="render-live-dot"/> MOTOR ÓPTICO <i/> Refração <i/> Fresnel <i/> Reflexão interna total <i/> Absorção</div>
-        <div className="preset-dock">
-          <div className="preset-dock-heading"><div><span className="eyebrow">COMECE COM UM ESTILO</span><strong>Presets de cor</strong></div><span>11 coleções</span></div>
-          <div className="preset-dock-list">{palettes.slice(0,7).map(p=><button key={p.name} className={`preset-card ${paletteName===p.name?'active':''}`} onClick={()=>applyPalette(p.name)} title={p.name}><span className="preset-swatch">{p.colors.map((c,i)=><i key={i} style={{background:c}}/>)}</span><b>{p.name}</b><small>{p.group}</small></button>)}</div>
-        </div>
+        <div className="render-caption">Refração · Fresnel · Reflexão interna total · Absorção · Amostragem progressiva</div>
       </section>
       <aside className="controls-panel">
         <div className="controls-heading"><div><span className="eyebrow">PAINEL DE CONTROLE</span><h2>Ajustes do projeto</h2></div><span className="live-indicator">AO VIVO</span></div>
