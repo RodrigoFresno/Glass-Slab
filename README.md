@@ -1,16 +1,6 @@
 # Glass Slab Studio
 
-Editor React + Vite com interface preparada para desktop e mobile.
-
-## O que foi ajustado nesta versão
-
-- Layout desktop com painel de configurações independente e rolável.
-- Pré-visualização permanece visível enquanto o painel lateral é rolado.
-- Layout mobile-first: a prévia fica fixa no topo da área de trabalho enquanto as configurações ficam abaixo e rolam normalmente.
-- Barra de ações horizontalmente rolável em telas estreitas.
-- Removida a largura mínima fixa de 920 px; a interface aceita telas a partir de 320 px.
-- Caminhos relativos para funcionar em hospedagem sob subpasta, como GitHub Pages.
-- Ícone/logo inicial usa `import.meta.env.BASE_URL`, evitando caminho absoluto quebrado em repositórios.
+Editor React + Vite para desktop e mobile, usando o componente oficial **Glass Slab Logo** da ReactDrops.
 
 ## Executar localmente
 
@@ -21,20 +11,33 @@ npm install
 npm run dev
 ```
 
-## Gerar build web
+O comando `npm run dev` verifica e instala automaticamente o componente oficial ReactDrops quando ele ainda não estiver presente.
+
+## Build
 
 ```bash
 npm run build
 ```
 
-O resultado será criado em `dist/`. Para publicar no GitHub Pages, configure o Pages para publicar a pasta `dist` (via GitHub Actions ou artefato de deploy).
+O comando de build também prepara o componente oficial antes de compilar. A instalação é feita a partir do registro oficial:
 
-## BLOQUEIO: arquivo do componente principal ausente
+`https://reactdrops.dev/r/glass-slab-logo.json`
 
-O ZIP recebido não contém `src/components/glass-slab-logo/glass-slab-logo.tsx` (nem a pasta `src/components/glass-slab-logo`). Porém, `src/App.tsx` importa esse componente. Sem esse arquivo, o projeto não compila e não pode ser publicado ainda.
+Não é necessário copiar manualmente a pasta do componente.
 
-O componente é o renderizador de vidro ray-traced original; esta adaptação preserva a chamada e os controles existentes, sem substituí-lo por um efeito falso. É necessário fornecer a pasta `src/components/glass-slab-logo` que estava no projeto completo para concluir e validar o build.
+## GitHub Pages
 
-## Nota de licença
+O workflow em `.github/workflows/deploy.yml` compila e publica o site automaticamente a cada push na branch `main`.
 
-O README original identifica o renderizador como componente ReactDrops e recomenda verificar a licença antes de redistribuir. A licença publicada pelo fornecedor permite o uso em aplicações, mas restringe a redistribuição do componente como biblioteca, kit, template ou pacote de código. Verifique a permissão aplicável antes de tornar público um repositório que inclua o código-fonte do componente.
+Na primeira publicação, abra **Settings → Pages** no repositório e selecione **GitHub Actions** como fonte. Depois disso, os próximos pushes serão publicados automaticamente.
+
+## Layout
+
+- Desktop: painel de configurações e visor com rolagem independente.
+- Mobile: prévia presa no topo enquanto as configurações rolam abaixo.
+- Barra de ações horizontalmente rolável em telas estreitas.
+- Caminhos relativos do Vite para hospedagem sob o endereço do repositório.
+
+## Licença do componente
+
+O componente Glass Slab Logo é fornecido pela ReactDrops. O projeto busca o código no registro oficial durante a instalação/build em vez de armazenar uma cópia do componente neste repositório. O uso e a distribuição devem respeitar a licença oficial do componente: https://reactdrops.dev/terms
