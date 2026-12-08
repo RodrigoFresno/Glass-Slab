@@ -33,7 +33,7 @@ button{-webkit-tap-highlight-color:transparent}
 .component-frame{display:grid;place-items:center;width:100%;height:100%;max-width:100%;max-height:100%;min-height:0;aspect-ratio:auto;touch-action:none;user-select:none;cursor:grab}
 .component-frame:active{cursor:grabbing}
 .component-frame>div,.component-frame canvas{max-width:100%;max-height:100%}
-.component-frame canvas{transform:scale(1.20);transform-origin:center center}
+.component-frame canvas{transform:scale(1.05);transform-origin:center center}
 .preview-hint{position:absolute;left:16px;bottom:14px;padding:8px 12px;border:1px solid #ffffff20;border-radius:999px;background:#17131bc9;color:#d9d0dc;font-size:10px;backdrop-filter:blur(14px);pointer-events:none}
 .render-caption{display:flex;align-items:center;justify-content:center;gap:8px;flex:0 0 auto;padding:10px 4px 8px;color:#918895;font-size:8px;letter-spacing:.5px;text-align:center}
 .render-caption i{width:3px;height:3px;border-radius:50%;background:#b58a75}
@@ -53,9 +53,9 @@ button{-webkit-tap-highlight-color:transparent}
 .preset-card b{display:block;overflow:hidden;color:#e7dfe8;font-size:9px;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
 .preset-card small{display:block;margin-top:3px;color:#8d8492;font-size:8px}
 .controls-panel{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden;border-left:1px solid #ffffff16;background:linear-gradient(180deg,#211d27fa,#15121afb)}
-.controls-heading{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;padding:23px 20px 16px;border-bottom:1px solid #ffffff12}
+.controls-heading{display:flex;align-items:center;justify-content:space-between;flex:0 0 auto;padding:17px 18px 12px;border-bottom:1px solid #ffffff12}
 .controls-heading .eyebrow{margin:0 0 8px;color:#b68f73;font-size:8px;letter-spacing:1.8px}
-.controls-heading h2{margin:0;color:#f4eff5;font-size:18px;font-weight:620;letter-spacing:-.45px}
+.controls-heading h2{margin:0;color:#f4eff5;font-size:16px;font-weight:620;letter-spacing:-.4px}
 .live-indicator{padding:6px 9px;border:1px solid #6ac58b44;border-radius:999px;background:#24533832;color:#a7e6bd;font-size:8px;letter-spacing:1.2px}
 .controls-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:15px 16px 28px;scrollbar-width:thin;scrollbar-color:#554957 transparent}
 .controls-scroll>.nav-entry{min-height:43px;margin-bottom:14px;padding:11px 13px;border:1px solid #ffffff16;border-radius:10px;background:#ffffff08;color:#e3dce7;font-size:11px}
@@ -114,7 +114,7 @@ button{-webkit-tap-highlight-color:transparent}
   .editor{grid-row:1;padding:10px 11px 8px;gap:0}
   .editor-heading{margin:0 1px 9px}.editor-heading h1{font-size:15px;margin-bottom:4px}.editor-heading .eyebrow{font-size:7px;margin-bottom:4px}.drag-help{display:none}
   .preview-stage{min-height:0;border-radius:13px;flex:1 1 auto}
-  .component-frame canvas{transform:scale(1.42)}
+  .component-frame canvas{transform:scale(1.08)}
   .preview-hint{left:9px;bottom:8px;padding:6px 9px;font-size:9px}
   .render-caption{padding:6px 1px;font-size:7px;gap:5px}
   .preset-dock{margin-top:2px;padding:8px 9px;border-radius:10px}
@@ -122,7 +122,7 @@ button{-webkit-tap-highlight-color:transparent}
   .preset-dock-list{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}.preset-dock-list::-webkit-scrollbar{display:none}
   .preset-card{flex:0 0 100px;padding:6px}.preset-card:nth-child(n){display:block}.preset-swatch{height:13px;margin-bottom:5px}.preset-card b{font-size:8px}.preset-card small{font-size:7px}
   .controls-panel{grid-row:2;border-left:0;border-top:1px solid #ffffff16}
-  .controls-heading{padding:11px 14px 9px}.controls-heading h2{font-size:15px}.controls-heading .eyebrow{font-size:7px}
+  .controls-heading{padding:9px 13px 7px}.controls-heading h2{font-size:14px}.controls-heading .eyebrow{font-size:7px}
   .controls-scroll{padding:10px 12px calc(22px + env(safe-area-inset-bottom))}
   .control-section{margin-bottom:8px}.control-section>summary{min-height:45px;padding:12px;font-size:9px}.section-content{padding:0 10px 11px}
   .palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.color-row{padding:7px}.color-row input[type=color]{width:31px;height:29px}.rgb-inputs input{width:36px}
