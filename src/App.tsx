@@ -57,32 +57,42 @@ export default function App() {
       </div>
     </header>
     <div className="workspace">
-      <aside className="sidebar">
-        <div className="eyebrow">PROJETO</div><div className="nav-entry selected"><span className="status-dot"/>Glass Slab Logo</div>
-        <details className="control-section" open><summary>CORES DA PEÇA <span className="hint">· de cima para baixo</span></summary><div className="section-content">
-        <div className="color-editor">{colors.map((c,i)=>{const rgb=hexToRgb(c);return <div className="color-row rgb-row" key={i}>
-          <span className="color-index">{i+1}</span><input aria-label={`Cor ${i+1}`} type="color" value={c} onChange={e=>changeColor(i,e.target.value)}/>
-          <div className="rgb-fields"><code>{c.toUpperCase()}</code><div className="rgb-inputs">{(['r','g','b'] as const).map(ch=><label key={ch}>{ch.toUpperCase()}<input type="number" min="0" max="255" value={rgb[ch]} onChange={e=>changeColor(i,rgbToHex(ch==='r'?Number(e.target.value):rgb.r,ch==='g'?Number(e.target.value):rgb.g,ch==='b'?Number(e.target.value):rgb.b))}/></label>)}</div></div>
-          {colors.length>2&&<button className="icon-button" title="Remover cor" onClick={()=>removeColor(i)}><Trash2 size={13}/></button>}
-        </div>})}</div>
-        <div className="color-actions"><button className="add-item" disabled={colors.length>=6} onClick={addColor}><Plus size={14}/> Cor</button><button className="add-item" onClick={invertColors}><ArrowDownUp size={14}/> Inverter ordem</button></div></div></details>
-        <details className="control-section" open><summary><Palette size={13}/> PALETAS HARMONIZADAS</summary><div className="section-content">
-        <div className="palette-filters"><select value={paletteGroup} onChange={e=>setPaletteGroup(e.target.value)}><option>Todas</option><option>Azuis</option><option>Verdes</option><option>Quentes</option><option>Frias</option><option>Vibrantes</option><option>Neutras</option></select></div>
-        <div className="palette-grid">{visiblePalettes.map(p=><button key={p.name} className={`palette-option ${paletteName===p.name?'active':''}`} onClick={()=>applyPalette(p.name)} title={p.name}><span className="swatches">{p.colors.map((c,i)=><i key={i} style={{background:c}}/>)}</span><b>{p.name}</b></button>)}</div></div></details>
-        <details className="control-section" open><summary>CAMADAS DE VIDRO</summary><div className="section-content">
-        <div className="layer-panel"><div className="layer-label"><Layers3 size={14}/> <b>{slabs} camadas</b></div><input type="range" min="4" max="80" step="1" value={slabs} onChange={e=>setSlabs(Number(e.target.value))}/><div className="range-ends"><span>4 · leve</span><span>80 · denso</span></div><small>Mais camadas aumentam a densidade visual e o custo de renderização; não aumentam, por si só, a resolução em pixels.</small></div>
-        </div></details>
-        <details className="control-section"><summary>EXPORTAÇÃO</summary><div className="section-content"><div className="export-panel"><label>Formato da animação</label><select value={videoFormat} onChange={e=>setVideoFormat(e.target.value as any)}><option value="auto">Automático</option><option value="mp4">MP4</option><option value="webm">WebM</option></select><small>Captura da animação original a 60 FPS. Formatos disponíveis dependem do Electron.</small></div></div></details>
-        <div className="sidebar-foot"><span>COMPONENTE ORIGINAL</span><strong>ReactDrops · Glass Slab Logo</strong><span>Aplicativo local</span></div>
-      </aside>
       <section className="editor">
-        <div className="editor-heading"><div><div className="eyebrow">PRÉ-VISUALIZAÇÃO</div><h1>Glass Slab Logo</h1><p className="drag-help">Arraste a peça com o dedo ou mouse: horizontal para orbitar 360° e vertical para mudar o ângulo da câmera. A posição fica onde você soltar.</p></div><button className="reset-button" title="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={16}/></button></div>
+        <div className="editor-heading">
+          <div><div className="eyebrow">PRÉ-VISUALIZAÇÃO AO VIVO</div><h1>Glass Slab Logo</h1><p className="drag-help">Arraste para girar em 360° e explorar o vidro.</p></div>
+          <button className="reset-button" title="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={16}/></button>
+        </div>
         <div className="preview-stage"><div className="component-frame" ref={frameRef}>
           <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={180} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"100%", width:"100%", maxWidth:"100%", maxHeight:"100%", objectFit:"contain"}}/>
-        </div></div>
-        <div className="elevation-control"><label>Elevação da câmera <b>{Math.round(elevation)}</b></label><input type="range" min="0" max="100" value={elevation} onChange={e=>setElevation(Number(e.target.value))}/></div>
+        </div><span className="preview-hint">↔ Arraste para girar · 360°</span></div>
         <div className="render-caption">Refração · Fresnel · Reflexão interna total · Absorção · Amostragem progressiva</div>
       </section>
+      <aside className="controls-panel">
+        <div className="controls-heading"><div><span className="eyebrow">PAINEL DE CONTROLE</span><h2>Ajustes do projeto</h2></div><span className="live-indicator">AO VIVO</span></div>
+        <div className="controls-scroll">
+          <div className="nav-entry selected"><span className="status-dot"/>Glass Slab Logo</div>
+          <details className="control-section" open><summary>CORES DA PEÇA <span className="hint">· de cima para baixo</span></summary><div className="section-content">
+            <div className="color-editor">{colors.map((c,i)=>{const rgb=hexToRgb(c);return <div className="color-row rgb-row" key={i}>
+              <span className="color-index">{i+1}</span><input aria-label={`Cor ${i+1}`} type="color" value={c} onChange={e=>changeColor(i,e.target.value)}/>
+              <div className="rgb-fields"><code>{c.toUpperCase()}</code><div className="rgb-inputs">{(['r','g','b'] as const).map(ch=><label key={ch}>{ch.toUpperCase()}<input type="number" min="0" max="255" value={rgb[ch]} onChange={e=>changeColor(i,rgbToHex(ch==='r'?Number(e.target.value):rgb.r,ch==='g'?Number(e.target.value):rgb.g,ch==='b'?Number(e.target.value):rgb.b))}/></label>)}</div></div>
+              {colors.length>2&&<button className="icon-button" title="Remover cor" onClick={()=>removeColor(i)}><Trash2 size={13}/></button>}
+            </div>})}</div>
+            <div className="color-actions"><button className="add-item" disabled={colors.length>=6} onClick={addColor}><Plus size={14}/> Cor</button><button className="add-item" onClick={invertColors}><ArrowDownUp size={14}/> Inverter ordem</button></div>
+          </div></details>
+          <details className="control-section" open><summary><Palette size={13}/> PALETAS HARMONIZADAS</summary><div className="section-content">
+            <div className="palette-filters"><select value={paletteGroup} onChange={e=>setPaletteGroup(e.target.value)}><option>Todas</option><option>Azuis</option><option>Verdes</option><option>Quentes</option><option>Frias</option><option>Vibrantes</option><option>Neutras</option></select></div>
+            <div className="palette-grid">{visiblePalettes.map(p=><button key={p.name} className={`palette-option ${paletteName===p.name?'active':''}`} onClick={()=>applyPalette(p.name)} title={p.name}><span className="swatches">{p.colors.map((c,i)=><i key={i} style={{background:c}}/>)}</span><b>{p.name}</b></button>)}</div>
+          </div></details>
+          <details className="control-section" open><summary><Layers3 size={13}/> CAMADAS DE VIDRO</summary><div className="section-content">
+            <div className="layer-panel"><div className="layer-label"><Layers3 size={14}/> <b>{slabs} camadas</b></div><input type="range" min="4" max="80" step="1" value={slabs} onChange={e=>setSlabs(Number(e.target.value))}/><div className="range-ends"><span>4 · leve</span><span>80 · denso</span></div><small>Mais camadas aumentam a densidade visual e o custo de renderização; não aumentam, por si só, a resolução em pixels.</small></div>
+          </div></details>
+          <details className="control-section" open><summary>ÂNGULO DA CÂMERA</summary><div className="section-content">
+            <div className="layer-panel"><div className="layer-label"><b>Elevação</b><strong>{Math.round(elevation)}°</strong></div><input type="range" min="0" max="100" value={elevation} onChange={e=>setElevation(Number(e.target.value))}/><div className="range-ends"><span>Superior</span><span>Inferior</span></div></div>
+          </div></details>
+          <details className="control-section"><summary>EXPORTAÇÃO</summary><div className="section-content"><div className="export-panel"><label>Formato da animação</label><select value={videoFormat} onChange={e=>setVideoFormat(e.target.value as any)}><option value="auto">Automático</option><option value="mp4">MP4</option><option value="webm">WebM</option></select><small>Captura da animação original a 60 FPS. Formatos disponíveis dependem do Electron.</small><div className="export-actions"><button onClick={exportPng}><Download size={15}/> PNG transparente</button><button onClick={exportAnimation} disabled={recording}><Video size={15}/>{recording?'Gravando…':'Exportar animação'}</button></div></div></div></details>
+          <div className="sidebar-foot"><span>COMPONENTE ORIGINAL</span><strong>ReactDrops · Glass Slab Logo</strong><span>Aplicativo local</span></div>
+        </div>
+      </aside>
     </div>
   </main>;
 }
