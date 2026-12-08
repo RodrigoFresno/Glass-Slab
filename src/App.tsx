@@ -59,15 +59,15 @@ export default function App() {
     <div className="workspace">
       <section className="editor">
         <div className="editor-heading">
-          <div><div className="eyebrow">PRÉ-VISUALIZAÇÃO AO VIVO</div><h1>Glass Slab Logo</h1><p className="drag-help">Arraste para girar em 360° e explorar o vidro.</p></div>
+          <div><div className="eyebrow">PRÉ-VISUALIZAÇÃO AO VIVO</div><h1>Glass Slab Logo</h1></div>
           <button className="reset-button" title="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={16}/></button>
         </div>
         <div className="preview-stage"><div className="component-frame" ref={frameRef}>
           <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={180} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"100%", width:"100%", maxWidth:"100%", maxHeight:"100%", objectFit:"contain"}}/>
-        </div><span className="preview-hint">↔ Arraste para girar · 360°</span></div>
+        </div></div>
         <div className="render-caption"><span className="render-live-dot"/> MOTOR ÓPTICO <i/> Refração <i/> Fresnel <i/> Reflexão interna total <i/> Absorção</div>
         <div className="preset-dock">
-          <div className="preset-dock-heading"><div><span className="eyebrow">COMECE COM UM ESTILO</span><strong>Presets de cor</strong></div><span>11 coleções</span></div>
+          <div className="preset-dock-heading"><strong>Coleções</strong><span>11 opções</span></div>
           <div className="preset-dock-list">{palettes.slice(0,7).map(p=><button key={p.name} className={`preset-card ${paletteName===p.name?'active':''}`} onClick={()=>applyPalette(p.name)} title={p.name}><span className="preset-swatch">{p.colors.map((c,i)=><i key={i} style={{background:c}}/>)}</span><b>{p.name}</b><small>{p.group}</small></button>)}</div>
         </div>
       </section>
@@ -83,7 +83,7 @@ export default function App() {
             </div>})}</div>
             <div className="color-actions"><button className="add-item" disabled={colors.length>=6} onClick={addColor}><Plus size={14}/> Cor</button><button className="add-item" onClick={invertColors}><ArrowDownUp size={14}/> Inverter ordem</button></div>
           </div></details>
-          <details className="control-section" open><summary><Palette size={13}/> PALETAS HARMONIZADAS</summary><div className="section-content">
+          <details className="control-section" open><summary><Palette size={13}/> COLEÇÕES</summary><div className="section-content">
             <div className="palette-filters"><select value={paletteGroup} onChange={e=>setPaletteGroup(e.target.value)}><option>Todas</option><option>Azuis</option><option>Verdes</option><option>Quentes</option><option>Frias</option><option>Vibrantes</option><option>Neutras</option></select></div>
             <div className="palette-grid">{visiblePalettes.map(p=><button key={p.name} className={`palette-option ${paletteName===p.name?'active':''}`} onClick={()=>applyPalette(p.name)} title={p.name}><span className="swatches">{p.colors.map((c,i)=><i key={i} style={{background:c}}/>)}</span><b>{p.name}</b></button>)}</div>
           </div></details>
