@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Upload, Plus, RotateCcw, Layers3, Download, Video, Trash2, ArrowDownUp, Palette } from 'lucide-react';
+import { Upload, Plus, RotateCcw, Layers3, Download, Video, Trash2, ArrowDownUp, Palette, Compass } from 'lucide-react';
 import { GlassSlabLogo } from './components/glass-slab-logo/glass-slab-logo';
 
 const initialColors = ['#ffe45c','#ffc23c','#ff8a3d','#ff5a5a','#ff4fa3'];
@@ -30,13 +30,35 @@ export default function App() {
   const [recording,setRecording] = useState(false);
   const [videoFormat,setVideoFormat] = useState<'auto'|'mp4'|'webm'>('auto');
   const [pngSize,setPngSize] = useState(1024);
-  const [transparentPng,setTransparentPng] = useState(true);
+  const [transparentPng,setTransparentPng] = useState(true);\n  const [gyroEnabled,setGyroEnabled] = useState(false);
   const [pngBackground,setPngBackground] = useState('#09090D');
   const fileRef = useRef<HTMLInputElement>(null);
   const slabRef = useRef<any>(null);
   const frameRef = useRef<HTMLDivElement>(null);
 
-  function importLogo(file?:File) { if (!file) return; const reader=new FileReader(); reader.onload=()=>setLogo(String(reader.result)); reader.readAsDataURL(file); }
+  function importLogo(file?:File) { if (!file) return; const reader=new FileReader(); reader.onload=()=>setLogo(String(reader.result)); reader.readAsDataURL(file); }\n  async function toggleGyroscope() {
+    if (gyroEnabled) {
+      setGyroEnabled(false);
+      window.dispatchEvent(new CustomEvent('glass-slab-gyro-toggle',{detail:{enabled:false}}));
+      return;
+    }
+    const orientation = window.DeviceOrientationEvent as typeof DeviceOrientationEvent & { requestPermission?: () => Promise<'granted'|'denied'> };
+    if (typeof orientation.requestPermission === 'function') {
+      try {
+        const permission = await orientation.requestPermission();
+        if (permission !== 'granted') {
+          window.alert('Permita o acesso ao movimento para usar o giroscópio.');
+          return;
+        }
+      } catch {
+        window.alert('Não foi possível acessar o giroscópio neste navegador.');
+        return;
+      }
+    }
+    setGyroEnabled(true);
+    window.dispatchEvent(new CustomEvent('glass-slab-gyro-toggle',{detail:{enabled:true}}));
+  }
+
   function changeColor(i:number,value:string) { setColors(old=>old.map((c,index)=>index===i?value.toUpperCase():c)); }
   function addColor() { if(colors.length<6)setColors(old=>[...old,'#FFFFFF']); }
   function removeColor(i:number) { if(colors.length>2)setColors(old=>old.filter((_,index)=>index!==i)); }
@@ -81,8 +103,9 @@ export default function App() {
     <header className="topbar">
       
       <div className="toolbar">
-        <button className="reset-button toolbar-reset" title="Restaurar" aria-label="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={14}/></button>
-        <button className="add-logo-button" title="Adicionar logotipo" aria-label="Adicionar logotipo" onClick={()=>fileRef.current?.click()}><Upload size={16}/><span>Adicionar logotipo</span></button>
+        <button className="add-logo-button" title="Importar foto" aria-label="Importar foto" onClick={()=>fileRef.current?.click()}><Upload size={16}/><span>Importar foto</span></button>
+        <button className={`gyro-button ${gyroEnabled?'active':''}`} title={gyroEnabled?'Desativar giroscópio':'Ativar giroscópio'} aria-label={gyroEnabled?'Desativar giroscópio':'Ativar giroscópio'} aria-pressed={gyroEnabled} onClick={toggleGyroscope}><Compass size={16}/><span>{gyroEnabled?'Giroscópio ativo':'Giroscópio'}</span></button>
+        <button className="reset-button toolbar-reset" title="Restaurar" aria-label="Restaurar" onClick={()=>{setGyroEnabled(false);window.dispatchEvent(new CustomEvent('glass-slab-gyro-toggle',{detail:{enabled:false}}));setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={14}/></button>
         <input ref={fileRef} type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" hidden onChange={e=>importLogo(e.target.files?.[0])}/>
       </div>
     </header>
