@@ -129,3 +129,13 @@ button{-webkit-tap-highlight-color:transparent}
   .controls-panel .sidebar-foot{margin-top:16px}
 }
 @media(max-width:380px){.editor{padding-left:9px;padding-right:9px}.preset-card{flex-basis:92px}.rgb-inputs input{width:31px}.toolbar button{font-size:8px;padding:7px}}
+
+.toolbar .gyro-button{border-color:#ffffff20;background:#ffffff08;color:#e7e0e9}
+.toolbar .gyro-button.active{border-color:#83d9a877;background:#83d9a71b;color:#a7edbd;box-shadow:0 0 0 1px #83d9a722,0 0 16px #83d9a71c}
+.toolbar .gyro-button:hover{border-color:#83d9a877;background:#83d9a71b}
+@media(max-width:700px){
+  .toolbar .gyro-button{width:32px;height:32px;min-height:32px;flex:0 0 32px;padding:0;border-radius:9px}
+  .toolbar .gyro-button span{display:none}
+  .toolbar .gyro-button svg{width:16px;height:16px}
+  .toolbar .toolbar-reset{width:30px;height:30px;min-height:30px;flex:0 0 30px}
+}
