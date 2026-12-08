@@ -1,8 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
-<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe45c"/><stop offset=".48" stop-color="#ff6a4c"/><stop offset="1" stop-color="#ff4fa3"/></linearGradient><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".78"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#ff9bd2" stop-opacity=".32"/></linearGradient></defs>
-<rect width="256" height="256" rx="56" fill="#09090f"/>
-<g stroke="url(#a)" stroke-width="5" fill="url(#g)">
-<path d="M35 78 128 43 221 78 128 113Z"/><path d="M35 78v24l93 36 93-36V78l-93 35Z" opacity=".85"/>
-<path d="m35 117 93-35 93 35-93 35Z"/><path d="M35 117v24l93 36 93-36v-24l-93 35Z" opacity=".85"/>
-<path d="m35 156 93-35 93 35-93 35Z"/><path d="M35 156v24l93 36 93-36v-24l-93 35Z" opacity=".85"/>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+ <linearGradient id="slab" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ffe85a"/><stop offset=".38" stop-color="#ffb52f"/><stop offset=".68" stop-color="#ff704d"/><stop offset="1" stop-color="#f52b9d"/></linearGradient>
+ <linearGradient id="edge" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#c87920"/><stop offset=".5" stop-color="#fff09a"/><stop offset="1" stop-color="#c52c82"/></linearGradient>
+ <linearGradient id="letter" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#f5f7ff"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+</defs>
+<g opacity=".28" filter="url(#shadow)" fill="#ff7c49"><path d="M355 151c-25-24-54-36-94-36-80 0-133 58-133 141s53 141 133 141c39 0 70-12 96-37V237H254v49h49v37c-11 7-23 10-39 10-46 0-72-34-72-86s26-86 72-86c24 0 44 8 61 25z"/></g>
+<path d="M354 151c-25-24-54-36-94-36-80 0-133 58-133 141s53 141 133 141c39 0 70-12 96-37V237H254v49h49v37c-11 7-23 10-39 10-46 0-72-34-72-86s26-86 72-86c24 0 44 8 61 25z" fill="url(#letter)"/>
+<g fill="url(#slab)" stroke="url(#edge)" stroke-width="3.5">
+ <ellipse cx="256" cy="104" rx="145" ry="23"/>
+ <ellipse cx="256" cy="133" rx="157" ry="23"/>
+ <ellipse cx="256" cy="162" rx="166" ry="23"/>
+ <ellipse cx="256" cy="191" rx="169" ry="23"/>
+ <ellipse cx="256" cy="220" rx="169" ry="23"/>
+ <ellipse cx="256" cy="249" rx="169" ry="23"/>
+ <ellipse cx="256" cy="278" rx="169" ry="23"/>
+ <ellipse cx="256" cy="307" rx="169" ry="23"/>
+ <ellipse cx="256" cy="336" rx="166" ry="23"/>
+ <ellipse cx="256" cy="365" rx="155" ry="22"/>
+ <ellipse cx="256" cy="392" rx="132" ry="18"/>
+</g>
+</svg>
