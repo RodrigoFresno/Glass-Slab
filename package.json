@@ -5,9 +5,12 @@
   "type": "module",
   "main": "electron/main.cjs",
   "scripts": {
+    "predev": "node scripts/ensure-reactdrops-component.mjs",
     "dev": "vite",
-    "build": "tsc -p tsconfig.json && vite build",
+    "preelectron:dev": "node scripts/ensure-reactdrops-component.mjs",
     "electron:dev": "concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron .\"",
+    "prebuild": "node scripts/ensure-reactdrops-component.mjs",
+    "build": "tsc -p tsconfig.json && vite build",
     "dist": "npm run build && electron-builder --win nsis"
   },
   "dependencies": {
