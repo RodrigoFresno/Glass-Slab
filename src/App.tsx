@@ -30,7 +30,9 @@ export default function App() {
   const [recording,setRecording] = useState(false);
   const [videoFormat,setVideoFormat] = useState<'auto'|'mp4'|'webm'>('auto');
   const [pngSize,setPngSize] = useState(1024);
-  const [transparentPng,setTransparentPng] = useState(true);\n  const [gyroEnabled,setGyroEnabled] = useState(true);\n  const [gyroPermissionGranted,setGyroPermissionGranted] = useState(false);
+  const [transparentPng,setTransparentPng] = useState(true);
+  const [gyroEnabled,setGyroEnabled] = useState(true);
+  const [gyroPermissionGranted,setGyroPermissionGranted] = useState(false);
   const [pngBackground,setPngBackground] = useState('#09090D');
   const fileRef = useRef<HTMLInputElement>(null);
   const slabRef = useRef<any>(null);
