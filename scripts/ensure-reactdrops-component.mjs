@@ -91,9 +91,44 @@ source = source.replace(
   "      host.removeEventListener('pointerdown', onPointerDown);\n      host.removeEventListener('pointermove', onPointerMove);\n      host.removeEventListener('pointerup', onPointerUp);\n      host.removeEventListener('pointercancel', onPointerUp);"
 );
 
+const gyroHandlers = `
+  let gyroEnabled = false;
+  let gyroBaseAlpha: number | null = null;
+  let gyroBaseBeta: number | null = null;
+  const onGyroToggle = (event: Event) => {
+    gyroEnabled = Boolean((event as CustomEvent).detail?.enabled);
+    gyroBaseAlpha = null;
+    gyroBaseBeta = null;
+  };
+  const onDeviceOrientation = (event: DeviceOrientationEvent) => {
+    if (!gyroEnabled || event.alpha == null || event.beta == null) return;
+    if (gyroBaseAlpha === null) gyroBaseAlpha = event.alpha;
+    if (gyroBaseBeta === null) gyroBaseBeta = event.beta;
+    let yaw = event.alpha - gyroBaseAlpha;
+    if (yaw > 180) yaw -= 360;
+    if (yaw < -180) yaw += 360;
+    // A full turn of the phone maps to a full 360-degree horizontal orbit.
+    pointer.tx = yaw / 180;
+    pointer.ty = Math.max(-1, Math.min(1, (event.beta - gyroBaseBeta) / 75));
+    invalidate(false);
+  };
+  window.addEventListener('glass-slab-gyro-toggle', onGyroToggle);
+  window.addEventListener('deviceorientation', onDeviceOrientation);
+`;
+if (!source.includes("window.addEventListener('glass-slab-gyro-toggle', onGyroToggle)")) {
+  source = source.replace(
+    "  host.addEventListener('pointercancel', onPointerUp);",
+    "  host.addEventListener('pointercancel', onPointerUp);\n" + gyroHandlers
+  );
+}
+source = source.replace(
+  "      host.removeEventListener('pointercancel', onPointerUp);",
+  "      host.removeEventListener('pointercancel', onPointerUp);\n      window.removeEventListener('glass-slab-gyro-toggle', onGyroToggle);\n      window.removeEventListener('deviceorientation', onDeviceOrientation);"
+);
+
 if (!source.includes('tilt: finite(value.tilt, d.tilt, 0, 180),') ||
     !source.includes("host.addEventListener('pointerdown', onPointerDown)") ||
-    !source.includes('pointer.dragging = true')) {
+    !source.includes('pointer.dragging = true') || !source.includes("window.addEventListener('deviceorientation', onDeviceOrientation)")) {
   throw new Error('[Glass Slab] A validação do controle de órbita 360° falhou.');
 }
 
