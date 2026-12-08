@@ -33,7 +33,6 @@ export default function App() {
   const fileRef = useRef<HTMLInputElement>(null);
   const slabRef = useRef<any>(null);
   const frameRef = useRef<HTMLDivElement>(null);
-  const dragRef = useRef<{y:number;value:number}|null>(null);
 
   function importLogo(file?:File) { if (!file) return; const reader=new FileReader(); reader.onload=()=>setLogo(String(reader.result)); reader.readAsDataURL(file); }
   function savePiece() { const piece:SavedPiece={logo,colors:[...colors],slabs,savedAt:new Date().toISOString()}; const saved:SavedPiece[]=JSON.parse(localStorage.getItem('glass-slab-pieces')||'[]'); saved.push(piece); localStorage.setItem('glass-slab-pieces',JSON.stringify(saved)); window.alert('Peça salva neste computador.'); }
@@ -47,10 +46,6 @@ export default function App() {
   function exportPng() { const canvas=getCanvas();if(!canvas)return window.alert('O canvas do componente ainda não está pronto.');const a=document.createElement('a');a.download='glass-slab-studio.png';canvas.toBlob(blob=>{if(!blob)return window.alert('Não foi possível exportar o PNG.');const url=URL.createObjectURL(blob);a.href=url;a.click();URL.revokeObjectURL(url);},'image/png'); }
   function exportAnimation() { const canvas=getCanvas();if(!canvas)return window.alert('O canvas ainda não está pronto.');const stream=canvas.captureStream(60);const candidates=videoFormat==='mp4'?['video/mp4;codecs="avc1.42E01E"','video/mp4']:videoFormat==='webm'?['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']:['video/mp4;codecs="avc1.42E01E"','video/mp4','video/webm;codecs=vp9','video/webm'];const mime=candidates.find(t=>MediaRecorder.isTypeSupported(t));if(!mime){stream.getTracks().forEach(t=>t.stop());return window.alert('MP4/WebM não disponível neste ambiente.');}const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});const chunks:BlobPart[]=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>{const ext=mime.includes('mp4')?'mp4':'webm';const url=URL.createObjectURL(new Blob(chunks,{type:mime}));const a=document.createElement('a');a.href=url;a.download=`glass-slab.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);stream.getTracks().forEach(t=>t.stop());setRecording(false);};setRecording(true);rec.start();slabRef.current?.replay?.();window.setTimeout(()=>{if(rec.state==='recording')rec.stop();},4200); }
 
-  // Vertical pointer drag is translated to the component's documented elevation property.
-  function pointerDown(e:React.PointerEvent<HTMLDivElement>) { if((e.target as HTMLElement).closest('button,input,select'))return; dragRef.current={y:e.clientY,value:elevation}; e.currentTarget.setPointerCapture(e.pointerId); }
-  function pointerMove(e:React.PointerEvent<HTMLDivElement>) { if(!dragRef.current)return; const delta=dragRef.current.y-e.clientY; setElevation(clamp(dragRef.current.value+delta*0.55,0,100)); }
-  function pointerUp() { dragRef.current=null; }
 
   const visiblePalettes=palettes.filter(p=>paletteGroup==='Todas'||p.group===paletteGroup);
   return <main className="app-shell">
@@ -80,9 +75,9 @@ export default function App() {
         <div className="sidebar-foot"><span>COMPONENTE ORIGINAL</span><strong>ReactDrops · Glass Slab Logo</strong><span>Aplicativo local</span></div>
       </aside>
       <section className="editor">
-        <div className="editor-heading"><div><div className="eyebrow">PRÉ-VISUALIZAÇÃO</div><h1>Glass Slab Logo</h1><p className="drag-help">Arraste verticalmente sobre a peça para ajustar a elevação. Use o controle abaixo para ajuste fino.</p></div><button className="reset-button" title="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={16}/></button></div>
-        <div className="preview-stage"><div className="component-frame" ref={frameRef} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
-          <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={0} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"min(48svh, 520px)", width:"100%"}}/>
+        <div className="editor-heading"><div><div className="eyebrow">PRÉ-VISUALIZAÇÃO</div><h1>Glass Slab Logo</h1><p className="drag-help">Arraste a peça com o dedo ou mouse: horizontal para orbitar 360° e vertical para mudar o ângulo da câmera. A posição fica onde você soltar.</p></div><button className="reset-button" title="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={16}/></button></div>
+        <div className="preview-stage"><div className="component-frame" ref={frameRef}>
+          <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={180} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"min(48svh, 520px)", width:"100%"}}/>
         </div></div>
         <div className="elevation-control"><label>Elevação da câmera <b>{Math.round(elevation)}</b></label><input type="range" min="0" max="100" value={elevation} onChange={e=>setElevation(Number(e.target.value))}/></div>
         <div className="render-caption">Refração · Fresnel · Reflexão interna total · Absorção · Amostragem progressiva</div>
