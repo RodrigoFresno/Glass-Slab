@@ -79,27 +79,24 @@ export default function App() {
   const visiblePalettes=palettes.filter(p=>paletteGroup==='Todas'||p.group===paletteGroup);
   return <main className="app-shell" aria-label="Glass Slab Studio">
     <header className="topbar">
-      <div className="titlebar-left"><div className="window-dots" aria-hidden="true"><i className="dot-red"/><i className="dot-yellow"/><i className="dot-green"/></div><div className="brand"><div className="brand-mark">G</div><div className="brand-copy"><strong>Glass Slab Studio</strong><span>EDITOR DE VIDRO RAY-TRACED</span></div></div></div>
+      
       <div className="toolbar">
+        <button className="reset-button toolbar-reset" title="Restaurar" aria-label="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={14}/></button>
         <button className="add-logo-button" title="Adicionar logotipo" aria-label="Adicionar logotipo" onClick={()=>fileRef.current?.click()}><Upload size={16}/><span>Adicionar logotipo</span></button>
         <input ref={fileRef} type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" hidden onChange={e=>importLogo(e.target.files?.[0])}/>
       </div>
     </header>
     <div className="workspace">
       <section className="editor">
-        <div className="editor-heading">
-          <div><div className="eyebrow">PRÉ-VISUALIZAÇÃO AO VIVO</div><h1>Glass Slab Logo</h1></div>
-          <button className="reset-button" title="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={16}/></button>
-        </div>
+        
         <div className="preview-stage"><div className="component-frame" ref={frameRef}>
           <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={180} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"100%", width:"100%", maxWidth:"100%", maxHeight:"100%", objectFit:"contain"}}/>
         </div></div>
-        <div className="render-caption"><span className="render-live-dot"/> MOTOR ÓPTICO <i/> Refração <i/> Fresnel <i/> Reflexão interna total <i/> Absorção</div>
+        <div className="render-status" aria-label="Renderização ativa"><span className="render-live-dot"/></div>
       </section>
       <aside className="controls-panel">
-        <div className="controls-heading"><div><span className="eyebrow">PAINEL DE CONTROLE</span><h2>Ajustes do projeto</h2></div><span className="live-indicator">AO VIVO</span></div>
+        <div className="controls-heading"><h2>Ajuste do projeto</h2></div>
         <div className="controls-scroll">
-          <div className="nav-entry selected"><span className="status-dot"/>Glass Slab Logo</div>
           <details className="control-section" open><summary>CORES DA PEÇA <span className="hint">· de cima para baixo</span></summary><div className="section-content">
             <div className="color-editor">{colors.map((c,i)=>{const rgb=hexToRgb(c);return <div className="color-row rgb-row" key={i}>
               <span className="color-index">{i+1}</span><input aria-label={`Cor ${i+1}`} type="color" value={c} onChange={e=>changeColor(i,e.target.value)}/>
