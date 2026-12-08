@@ -64,3 +64,74 @@ button,input,select{font:inherit}button{-webkit-tap-highlight-color:transparent}
   .elevation-control{margin-top:7px;gap:9px}
   .render-caption{padding:5px 2px 0;font-size:8px}
 }
+
+
+/* macOS studio workspace: fixed live canvas + independently scrollable inspector */
+.workspace{grid-template-columns:minmax(0,1fr) 370px;grid-template-rows:minmax(0,1fr);height:100%;min-height:0}
+.editor{position:relative;display:flex;flex-direction:column;overflow:hidden;min-height:0;height:100%;padding:22px 24px 14px}
+.editor-heading{flex:0 0 auto}
+.preview-stage{position:relative;flex:1 1 auto;height:auto;min-height:260px;max-height:none}
+.component-frame{width:100%;height:100%;max-width:100%;max-height:100%;aspect-ratio:auto}
+.preview-hint{position:absolute;left:16px;bottom:14px;padding:8px 12px;border:1px solid #ffffff18;border-radius:999px;background:#11121bd9;color:#c9c7d2;font-size:11px;backdrop-filter:blur(14px);pointer-events:none}
+.render-caption{flex:0 0 auto}
+.controls-panel{display:flex;flex-direction:column;min-width:0;min-height:0;height:100%;overflow:hidden;border-left:1px solid #34313f;background:linear-gradient(180deg,#171620f2,#101017f5)}
+.controls-heading{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:22px 18px 14px;border-bottom:1px solid #302d3b}
+.controls-heading .eyebrow{margin:0 0 7px;font-size:9px}
+.controls-heading h2{font-size:17px;line-height:1.2;margin:0;font-weight:650;letter-spacing:-.3px}
+.live-indicator{font-size:8px;letter-spacing:1px;color:#8de4b1;border:1px solid #4c9b7355;background:#183c2a66;border-radius:999px;padding:5px 8px}
+.controls-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 28px;scrollbar-width:thin;scrollbar-color:#45424f transparent}
+.controls-scroll>.nav-entry{margin-bottom:13px}
+.controls-panel .control-section{margin-bottom:11px}
+.controls-panel .control-section>summary{font-size:10px;letter-spacing:1px;min-height:48px}
+.controls-panel .section-content{padding:0 11px 13px}
+.controls-panel .palette-grid{grid-template-columns:1fr 1fr}
+.controls-panel .palette-option{min-height:55px}
+.controls-panel .sidebar-foot{padding-top:10px}
+.export-actions{display:grid;grid-template-columns:1fr;gap:7px;margin-top:5px}
+.export-actions button{min-height:42px;border:1px solid #3c3948;background:#252332;color:#eee;border-radius:9px;display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;cursor:pointer}
+.export-actions button:hover{background:#343147}
+.export-actions button:disabled{opacity:.5;cursor:not-allowed}
+@media(min-width:701px){
+  .workspace{margin-bottom:12px}
+  .editor-heading h1{font-size:21px}
+  .preview-stage{border-radius:18px}
+}
+@media(max-width:1100px) and (min-width:701px){
+  .workspace{grid-template-columns:minmax(0,1fr) 330px}
+  .editor{padding:18px}
+  .controls-heading{padding:18px 14px 12px}
+  .controls-scroll{padding:12px 10px 24px}
+}
+@media(max-width:700px){
+  html,body,#root{height:100%;min-height:0;overflow:hidden}
+  body{min-width:320px;min-height:0;overflow:hidden}
+  .app-shell{height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  .topbar{flex:0 0 auto;min-height:unset;margin:0;border:0;border-bottom:1px solid #302d3b;border-radius:0;padding:9px 12px 8px;gap:8px;align-items:flex-start;flex-direction:column}
+  .titlebar-left{width:100%;gap:12px}
+  .toolbar{width:100%;flex-wrap:nowrap;overflow-x:auto;padding:1px 0 3px;scrollbar-width:none}
+  .toolbar button{min-height:34px;font-size:10px;padding:7px 9px;flex:0 0 auto}
+  .workspace{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(245px,44svh) minmax(0,1fr);flex:1 1 auto;height:auto;min-height:0;overflow:hidden;margin:0;border:0;border-radius:0}
+  .editor{grid-row:1;position:relative;top:auto;height:100%;max-height:none;min-height:0;overflow:hidden;padding:10px 11px 7px;border-bottom:1px solid #38343f;background:#0d0d12}
+  .editor-heading{align-items:center}
+  .editor-heading h1{font-size:15px;margin:0 0 5px}
+  .editor-heading .eyebrow{font-size:8px;margin:0 0 4px}
+  .editor .drag-help{display:none}
+  .preview-stage{height:auto;min-height:0;flex:1 1 auto;border-radius:13px}
+  .component-frame{width:100%;height:100%;aspect-ratio:auto}
+  .preview-hint{left:9px;bottom:8px;padding:6px 9px;font-size:9px}
+  .render-caption{font-size:8px;padding:5px 2px 0}
+  .controls-panel{grid-row:2;height:100%;min-height:0;border-left:0;border-top:0;overflow:hidden}
+  .controls-heading{padding:11px 14px 9px}
+  .controls-heading h2{font-size:15px}
+  .controls-heading .eyebrow{font-size:8px}
+  .controls-scroll{padding:10px 12px calc(22px + env(safe-area-inset-bottom))}
+  .controls-panel .control-section{margin-bottom:9px}
+  .controls-panel .control-section>summary{min-height:46px;padding:12px;font-size:9px}
+  .controls-panel .section-content{padding:0 10px 11px}
+  .controls-panel .palette-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .controls-panel .palette-option{min-height:54px}
+  .controls-panel .color-row{padding:7px}
+  .controls-panel .color-row input[type=color]{width:32px;height:29px}
+  .controls-panel .rgb-inputs input{width:38px}
+  .controls-panel .sidebar-foot{margin-top:18px}
+}
