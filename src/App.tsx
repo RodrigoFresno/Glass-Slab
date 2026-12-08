@@ -1,0 +1,92 @@
+import { useRef, useState } from 'react';
+import { Upload, Save, FolderOpen, Plus, RotateCcw, Layers3, Download, Video, Trash2, ArrowDownUp, Palette, ChevronDown } from 'lucide-react';
+import { GlassSlabLogo } from './components/glass-slab-logo/glass-slab-logo';
+
+const initialColors = ['#ffe45c','#ffc23c','#ff8a3d','#ff5a5a','#ff4fa3'];
+const palettes: {name:string; group:string; colors:string[]}[] = [
+  {name:'Ciano → Violeta',group:'Frias',colors:['#00FFFF','#00BFFF','#0080FF','#5544FF','#A020F0']},
+  {name:'Oceano',group:'Azuis',colors:['#D9F3FF','#80D8FF','#29B6F6','#1565C0','#081B5A']},
+  {name:'Azul elétrico',group:'Azuis',colors:['#B8F3FF','#58D8FF','#168BFF','#3454FF','#6B2CFF']},
+  {name:'Verde esmeralda',group:'Verdes',colors:['#D9FFE8','#8FFFC1','#35D69A','#008F72','#064B49']},
+  {name:'Menta',group:'Verdes',colors:['#E2FFF6','#A8F0D0','#66D9B5','#28A99B','#176B78']},
+  {name:'Fogo',group:'Quentes',colors:['#FFF3A6','#FFC247','#FF8738','#F04438','#A91546']},
+  {name:'Pôr do sol',group:'Quentes',colors:['#FFE45C','#FFC23C','#FF8A3D','#FF5A5A','#FF4FA3']},
+  {name:'Rosa & roxo',group:'Vibrantes',colors:['#FFE0F1','#FF9BCF','#F05AA8','#A94BDB','#542A9C']},
+  {name:'Lavanda',group:'Vibrantes',colors:['#F0E8FF','#D0B7FF','#A78BFA','#7955D9','#432477']},
+  {name:'Terra',group:'Quentes',colors:['#F5E6C8','#D8B887','#B77B52','#854B38','#422A2A']},
+  {name:'Monocromático',group:'Neutras',colors:['#FFFFFF','#C9CDD5','#9299A5','#555D6B','#171B24']},
+];
+type SavedPiece = { logo:string; colors:string[]; slabs:number; savedAt:string };
+const clamp=(n:number,min:number,max:number)=>Math.max(min,Math.min(max,n));
+function hexToRgb(hex:string) { const v=hex.replace('#',''); const full=v.length===3?v.split('').map(x=>x+x).join(''):v; const n=parseInt(full,16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
+function rgbToHex(r:number,g:number,b:number) { return '#'+[r,g,b].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('').toUpperCase(); }
+
+export default function App() {
+  const [logo,setLogo] = useState(`${import.meta.env.BASE_URL}logo.svg`);
+  const [colors,setColors] = useState<string[]>(initialColors);
+  const [slabs,setSlabs] = useState(22);
+  const [elevation,setElevation] = useState(47);
+  const [paletteGroup,setPaletteGroup] = useState('Todas');
+  const [paletteName,setPaletteName] = useState('Pôr do sol');
+  const [recording,setRecording] = useState(false);
+  const [videoFormat,setVideoFormat] = useState<'auto'|'mp4'|'webm'>('auto');
+  const fileRef = useRef<HTMLInputElement>(null);
+  const slabRef = useRef<any>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{y:number;value:number}|null>(null);
+
+  function importLogo(file?:File) { if (!file) return; const reader=new FileReader(); reader.onload=()=>setLogo(String(reader.result)); reader.readAsDataURL(file); }
+  function savePiece() { const piece:SavedPiece={logo,colors:[...colors],slabs,savedAt:new Date().toISOString()}; const saved:SavedPiece[]=JSON.parse(localStorage.getItem('glass-slab-pieces')||'[]'); saved.push(piece); localStorage.setItem('glass-slab-pieces',JSON.stringify(saved)); window.alert('Peça salva neste computador.'); }
+  function loadPiece() { const saved:SavedPiece[]=JSON.parse(localStorage.getItem('glass-slab-pieces')||'[]'); if(!saved.length)return window.alert('Ainda não há peças salvas.'); const p=saved[saved.length-1]; setLogo(p.logo);setColors(p.colors||initialColors);setSlabs(p.slabs||22); }
+  function changeColor(i:number,value:string) { setColors(old=>old.map((c,index)=>index===i?value.toUpperCase():c)); }
+  function addColor() { if(colors.length<6)setColors(old=>[...old,'#FFFFFF']); }
+  function removeColor(i:number) { if(colors.length>2)setColors(old=>old.filter((_,index)=>index!==i)); }
+  function invertColors() { setColors(old=>[...old].reverse()); }
+  function applyPalette(name:string) { const p=palettes.find(x=>x.name===name); if(p){setColors([...p.colors]);setPaletteName(p.name);} }
+  function getCanvas() { return frameRef.current?.querySelector('canvas') as HTMLCanvasElement|null; }
+  function exportPng() { const canvas=getCanvas();if(!canvas)return window.alert('O canvas do componente ainda não está pronto.');const a=document.createElement('a');a.download='glass-slab-studio.png';canvas.toBlob(blob=>{if(!blob)return window.alert('Não foi possível exportar o PNG.');const url=URL.createObjectURL(blob);a.href=url;a.click();URL.revokeObjectURL(url);},'image/png'); }
+  function exportAnimation() { const canvas=getCanvas();if(!canvas)return window.alert('O canvas ainda não está pronto.');const stream=canvas.captureStream(60);const candidates=videoFormat==='mp4'?['video/mp4;codecs="avc1.42E01E"','video/mp4']:videoFormat==='webm'?['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm']:['video/mp4;codecs="avc1.42E01E"','video/mp4','video/webm;codecs=vp9','video/webm'];const mime=candidates.find(t=>MediaRecorder.isTypeSupported(t));if(!mime){stream.getTracks().forEach(t=>t.stop());return window.alert('MP4/WebM não disponível neste ambiente.');}const rec=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:18000000});const chunks:BlobPart[]=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data);};rec.onstop=()=>{const ext=mime.includes('mp4')?'mp4':'webm';const url=URL.createObjectURL(new Blob(chunks,{type:mime}));const a=document.createElement('a');a.href=url;a.download=`glass-slab.${ext}`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);stream.getTracks().forEach(t=>t.stop());setRecording(false);};setRecording(true);rec.start();slabRef.current?.replay?.();window.setTimeout(()=>{if(rec.state==='recording')rec.stop();},4200); }
+
+  // Vertical pointer drag is translated to the component's documented elevation property.
+  function pointerDown(e:React.PointerEvent<HTMLDivElement>) { if((e.target as HTMLElement).closest('button,input,select'))return; dragRef.current={y:e.clientY,value:elevation}; e.currentTarget.setPointerCapture(e.pointerId); }
+  function pointerMove(e:React.PointerEvent<HTMLDivElement>) { if(!dragRef.current)return; const delta=dragRef.current.y-e.clientY; setElevation(clamp(dragRef.current.value+delta*0.55,0,100)); }
+  function pointerUp() { dragRef.current=null; }
+
+  const visiblePalettes=palettes.filter(p=>paletteGroup==='Todas'||p.group===paletteGroup);
+  return <main className="app-shell">
+    <header className="topbar">
+      <div className="brand"><div className="brand-mark">G</div><div className="brand-copy"><strong>Glass Slab Studio</strong><span>EDITOR DE VIDRO RAY-TRACED</span></div></div>
+      <div className="toolbar">
+        <button onClick={()=>fileRef.current?.click()}><Upload size={16}/> Adicionar logotipo</button><button onClick={savePiece}><Save size={16}/> Salvar peça</button><button onClick={loadPiece}><FolderOpen size={16}/> Abrir peça</button><button onClick={exportPng}><Download size={16}/> PNG transparente</button><button onClick={exportAnimation} disabled={recording}><Video size={16}/> {recording?'Gravando…':'Exportar animação'}</button>
+        <input ref={fileRef} type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" hidden onChange={e=>importLogo(e.target.files?.[0])}/>
+      </div>
+    </header>
+    <div className="workspace">
+      <aside className="sidebar">
+        <div className="eyebrow">PROJETO</div><div className="nav-entry selected"><span className="status-dot"/>Glass Slab Logo</div>
+        <div className="eyebrow section-gap">CORES DA PEÇA <span className="hint">· de cima para baixo</span></div>
+        <div className="color-editor">{colors.map((c,i)=>{const rgb=hexToRgb(c);return <div className="color-row rgb-row" key={i}>
+          <span className="color-index">{i+1}</span><input aria-label={`Cor ${i+1}`} type="color" value={c} onChange={e=>changeColor(i,e.target.value)}/>
+          <div className="rgb-fields"><code>{c.toUpperCase()}</code><div className="rgb-inputs">{(['r','g','b'] as const).map(ch=><label key={ch}>{ch.toUpperCase()}<input type="number" min="0" max="255" value={rgb[ch]} onChange={e=>changeColor(i,rgbToHex(ch==='r'?Number(e.target.value):rgb.r,ch==='g'?Number(e.target.value):rgb.g,ch==='b'?Number(e.target.value):rgb.b))}/></label>)}</div></div>
+          {colors.length>2&&<button className="icon-button" title="Remover cor" onClick={()=>removeColor(i)}><Trash2 size={13}/></button>}
+        </div>})}</div>
+        <div className="color-actions"><button className="add-item" disabled={colors.length>=6} onClick={addColor}><Plus size={14}/> Cor</button><button className="add-item" onClick={invertColors}><ArrowDownUp size={14}/> Inverter ordem</button></div>
+        <div className="eyebrow section-gap"><Palette size={13} style={{display:'inline',verticalAlign:'-2px'}}/> PALETAS HARMONIZADAS</div>
+        <div className="palette-filters"><select value={paletteGroup} onChange={e=>setPaletteGroup(e.target.value)}><option>Todas</option><option>Azuis</option><option>Verdes</option><option>Quentes</option><option>Frias</option><option>Vibrantes</option><option>Neutras</option></select></div>
+        <div className="palette-grid">{visiblePalettes.map(p=><button key={p.name} className={`palette-option ${paletteName===p.name?'active':''}`} onClick={()=>applyPalette(p.name)} title={p.name}><span className="swatches">{p.colors.map((c,i)=><i key={i} style={{background:c}}/>)}</span><b>{p.name}</b></button>)}</div>
+        <div className="eyebrow section-gap">CAMADAS DE VIDRO</div>
+        <div className="layer-panel"><div className="layer-label"><Layers3 size={14}/> <b>{slabs} camadas</b></div><input type="range" min="4" max="80" step="1" value={slabs} onChange={e=>setSlabs(Number(e.target.value))}/><div className="range-ends"><span>4 · leve</span><span>80 · denso</span></div><small>Mais camadas aumentam a densidade visual e o custo de renderização; não aumentam, por si só, a resolução em pixels.</small></div>
+        <div className="eyebrow section-gap">EXPORTAÇÃO</div><div className="export-panel"><label>Formato da animação</label><select value={videoFormat} onChange={e=>setVideoFormat(e.target.value as any)}><option value="auto">Automático</option><option value="mp4">MP4</option><option value="webm">WebM</option></select><small>Captura da animação original a 60 FPS. Formatos disponíveis dependem do Electron.</small></div>
+        <div className="sidebar-foot"><span>COMPONENTE ORIGINAL</span><strong>ReactDrops · Glass Slab Logo</strong><span>Aplicativo local</span></div>
+      </aside>
+      <section className="editor">
+        <div className="editor-heading"><div><div className="eyebrow">PRÉ-VISUALIZAÇÃO</div><h1>Glass Slab Logo</h1><p className="drag-help">Arraste verticalmente sobre a peça para ajustar a elevação. Use o controle abaixo para ajuste fino.</p></div><button className="reset-button" title="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.svg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={16}/></button></div>
+        <div className="preview-stage"><div className="component-frame" ref={frameRef} onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerUp}>
+          <GlassSlabLogo ref={slabRef} logo={logo} colors={colors} slabs={slabs} elevation={elevation} tilt={0} backgroundColor="transparent" maxDpr={4} intro={true} style={{height:"min(48svh, 520px)", width:"100%"}}/>
+        </div></div>
+        <div className="elevation-control"><label>Elevação da câmera <b>{Math.round(elevation)}</b></label><input type="range" min="0" max="100" value={elevation} onChange={e=>setElevation(Number(e.target.value))}/></div>
+        <div className="render-caption">Refração · Fresnel · Reflexão interna total · Absorção · Amostragem progressiva</div>
+      </section>
+    </div>
+  </main>;
+}
