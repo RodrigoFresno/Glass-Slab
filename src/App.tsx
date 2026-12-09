@@ -21,7 +21,7 @@ function hexToRgb(hex:string) { const v=hex.replace('#',''); const full=v.length
 function rgbToHex(r:number,g:number,b:number) { return '#'+[r,g,b].map(v=>clamp(Math.round(v),0,255).toString(16).padStart(2,'0')).join('').toUpperCase(); }
 
 export default function App() {
-  const [logo,setLogo] = useState(`${import.meta.env.BASE_URL}logo.png`);
+  const [logo,setLogo] = useState(`${import.meta.env.BASE_URL}logo.jpg`);
   const [colors,setColors] = useState<string[]>(initialColors);
   const [slabs,setSlabs] = useState(22);
   const [elevation,setElevation] = useState(47);
@@ -113,7 +113,7 @@ export default function App() {
       <div className="toolbar">
         <button className="add-logo-button" title="Importar foto" aria-label="Importar foto" onClick={()=>fileRef.current?.click()}><Upload size={16}/><span>Importar foto</span></button>
         <button className={`gyro-button ${gyroEnabled?'active':''}`} title={gyroEnabled?'Desativar giroscópio':'Ativar giroscópio'} aria-label={gyroEnabled?'Desativar giroscópio':'Ativar giroscópio'} aria-pressed={gyroEnabled} onClick={toggleGyroscope}><Compass size={16}/><span>{gyroEnabled?'Giroscópio ativo':'Giroscópio'}</span></button>
-        <button className="reset-button toolbar-reset" title="Restaurar" aria-label="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.png`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={14}/></button>
+        <button className="reset-button toolbar-reset" title="Restaurar" aria-label="Restaurar" onClick={()=>{setLogo(`${import.meta.env.BASE_URL}logo.jpg`);setColors([...initialColors]);setSlabs(22);setElevation(47);slabRef.current?.replay?.();}}><RotateCcw size={14}/></button>
         <input ref={fileRef} type="file" accept="image/svg+xml,image/png,image/webp,image/jpeg" hidden onChange={e=>importLogo(e.target.files?.[0])}/>
       </div>
     </header>
